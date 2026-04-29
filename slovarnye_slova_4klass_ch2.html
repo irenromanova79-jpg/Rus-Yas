@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint:#5ac8a0;--mint-light:#e8f9f3;--coral:#ff7b72;--gold:#ffc947;
+    --sky:#5ab4e8;--purple:#a78bfa;--bg:#f8fffe;--card:#fff;
+    --text:#1a2c2a;--muted:#7a9e98;--border:#d4efe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:14px;
+    background-image:radial-gradient(circle at 20% 20%,#e0f7ef 0%,transparent 60%),
+    radial-gradient(circle at 80% 80%,#fef3e8 0%,transparent 60%)}
+
+  .header{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .logo{font-family:'Caveat',cursive;font-size:24px;font-weight:700;color:var(--text)}
+  .logo .a{color:var(--mint);font-style:italic}
+  .logo .m{color:var(--coral);font-style:italic}
+  .logo u{text-underline-offset:3px}
+
+  .stats-bar{display:flex;gap:10px;align-items:center}
+  .stat-pill{background:#fff;border:2px solid var(--border);border-radius:20px;
+    padding:5px 12px;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:4px}
+
+  .prog-wrap{width:100%;max-width:640px;margin-bottom:16px}
+  .prog-label{display:flex;justify-content:space-between;font-size:11px;font-weight:800;
+    color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+  .prog-track{width:100%;height:10px;background:var(--border);border-radius:999px;overflow:hidden}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--mint),var(--sky));border-radius:999px;transition:width .5s}
+
+  .mode-wrap{width:100%;max-width:640px;display:flex;gap:6px;margin-bottom:14px;
+    background:#fff;border:2px solid var(--border);border-radius:16px;padding:5px}
+  .mode-btn{flex:1;padding:8px 6px;border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+    font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)}
+  .mode-btn.active{background:var(--mint);color:#fff;box-shadow:0 4px 12px rgba(90,200,160,.3)}
+  .mode-btn:hover:not(.active){background:var(--mint-light);color:var(--mint)}
+
+  .filter-wrap{width:100%;max-width:640px;display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .filter-label{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .filter-btn{padding:5px 10px;border:2px solid var(--border);border-radius:10px;background:#fff;
+    font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s}
+  .filter-btn.active{background:var(--sky);border-color:var(--sky);color:#fff}
+
+  .card{width:100%;max-width:640px;background:#fff;border-radius:28px;padding:28px 24px;
+    border:2px solid var(--border);box-shadow:0 8px 40px rgba(90,200,160,.1);
+    margin-bottom:14px;min-height:260px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;
+    background:radial-gradient(circle,var(--mint-light) 0%,transparent 70%);border-radius:50%}
+
+  .word-number{position:absolute;top:14px;left:18px;font-size:11px;font-weight:800;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .page-badge{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;
+    color:var(--sky);background:#eaf6ff;border-radius:8px;padding:3px 8px}
+
+  .study-word{font-family:'Caveat',cursive;font-size:62px;font-weight:700;color:var(--text);
+    text-align:center;line-height:1.1;letter-spacing:1px;margin-bottom:14px;transition:all .3s}
+  .study-word .hard{color:var(--coral);text-decoration:underline;text-decoration-style:wavy;text-underline-offset:5px}
+  .study-hint{font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+
+  .input-wrap{width:100%;max-width:460px;position:relative;margin-top:10px}
+  .word-input{width:100%;font-family:'Caveat',cursive;font-size:34px;font-weight:600;
+    color:var(--text);border:3px solid var(--border);border-radius:18px;
+    padding:12px 55px 12px 20px;outline:none;text-align:center;background:var(--bg);transition:all .2s}
+  .word-input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(90,200,160,.15);background:#fff}
+  .word-input.correct{border-color:var(--mint);background:var(--mint-light);color:var(--mint)}
+  .word-input.wrong{border-color:var(--coral);background:#fff5f5;animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}60%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+  .submit-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;
+    border:none;border-radius:12px;background:var(--mint);color:#fff;font-size:18px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 4px 10px rgba(90,200,160,.3)}
+  .submit-btn:hover{background:#4ab890;transform:translateY(-50%) scale(1.05)}
+
+  .feedback{font-family:'Caveat',cursive;font-size:20px;font-weight:700;text-align:center;
+    margin-top:10px;min-height:28px}
+  .feedback.good{color:var(--mint)}
+  .feedback.bad{color:var(--coral)}
+
+  .next-btn{width:100%;max-width:640px;padding:15px;border:none;border-radius:20px;
+    background:linear-gradient(135deg,var(--mint),var(--sky));color:#fff;
+    font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 20px rgba(90,200,160,.35);transition:all .2s;margin-bottom:10px}
+  .next-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(90,200,160,.4)}
+
+  .hint-btn{font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:var(--muted);
+    background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+    margin-top:2px;transition:color .2s}
+  .hint-btn:hover{color:var(--sky)}
+
+  /* Letters mode */
+  .letters-grid{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:12px 0 6px;max-width:480px}
+  .letter-box{width:42px;height:50px;border:3px solid var(--border);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;
+    font-size:28px;font-weight:700;color:var(--text);background:#fff;transition:all .2s}
+  .letter-box.blank{border-color:var(--gold);background:#fffbea;color:transparent}
+  .letter-box.blank::after{content:'_';color:var(--gold);font-size:26px}
+  .letter-box.hard-show{border-color:var(--coral);background:#fff0ef;color:var(--coral)}
+
+  .keyboard{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:480px;margin-top:10px}
+  .key-btn{width:36px;height:36px;border:2px solid var(--border);border-radius:10px;background:#fff;
+    font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s}
+  .key-btn:hover{background:var(--mint-light);border-color:var(--mint);color:var(--mint)}
+  .key-btn.used-correct{background:var(--mint);border-color:var(--mint);color:#fff}
+  .key-btn.used-wrong{background:#ffe8e8;border-color:var(--coral);color:var(--coral);pointer-events:none;opacity:.6}
+
+  /* Results */
+  .results{width:100%;max-width:640px;background:#fff;border-radius:28px;padding:36px 24px;
+    border:2px solid var(--border);text-align:center}
+  .results-emoji{font-size:64px;margin-bottom:14px;animation:pop .5s ease;display:block}
+  .results-title{font-size:26px;font-weight:900;color:var(--text);margin-bottom:6px}
+  .results-score{font-family:'Caveat',cursive;font-size:72px;font-weight:700;color:var(--mint);line-height:1;margin:10px 0}
+  .results-sub{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:20px}
+  .restart-btn{background:linear-gradient(135deg,var(--mint),var(--sky));color:#fff;
+    border:none;border-radius:16px;padding:12px 30px;font-family:'Nunito',sans-serif;
+    font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(90,200,160,.3);margin:5px;transition:all .2s}
+  .restart-btn:hover{transform:translateY(-2px)}
+  .restart-btn.outline{background:#fff;color:var(--mint);border:2px solid var(--mint);box-shadow:none}
+
+  .confetti{position:fixed;top:0;left:0;pointer-events:none;z-index:9999}
+
+  /* Page info list */
+  .page-list{width:100%;max-width:640px;background:#fff;border:2px solid var(--border);
+    border-radius:20px;padding:16px;margin-bottom:14px;display:none}
+  .page-list.show{display:block}
+  .page-list h3{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .page-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+  .page-item{background:var(--mint-light);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--text)}
+  .page-item span{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span class="a">a</span>nne<span class="m">m</span><u>u</u><span class="m">m</span></div>
+  <div class="stats-bar">
+    <div class="stat-pill">⭐ <span id="score-disp">0</span></div>
+    <div class="stat-pill">❤️ <span id="lives-disp">3</span></div>
+    <div class="stat-pill">🔥 <span id="streak-disp">0</span></div>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-label"><span>Прогресс</span><span id="prog-text">0 / 0</span></div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="mode-wrap">
+  <button class="mode-btn active" onclick="setMode('study')">📖 Изучить</button>
+  <button class="mode-btn" onclick="setMode('type')">✏️ Написать</button>
+  <button class="mode-btn" onclick="setMode('letters')">🧩 По буквам</button>
+</div>
+
+<div class="filter-wrap">
+  <span class="filter-label">Раздел:</span>
+  <button class="filter-btn active" onclick="setFilter('all')">Все 74</button>
+  <button class="filter-btn" onclick="setFilter('adj')">Прил.</button>
+  <button class="filter-btn" onclick="setFilter('noun')">Сущ.</button>
+  <button class="filter-btn" onclick="setFilter('adv')">Нареч.</button>
+  <button class="filter-btn" onclick="setFilter('other')">Другие</button>
+</div>
+
+<div id="game-area"></div>
+<canvas class="confetti" id="confetti-canvas"></canvas>
+
+<script>
+// Words found directly in textbook (page = page in book where word appears in cursive)
+// All 74 words from the orthographic dictionary (bold = new for part 2)
+const ALL_WORDS = [
+  // Подтверждено со страниц учебника
+  {w:"автомобиль",   page:5,  pos:"noun", hard:[1,5]},
+  {w:"электричество",page:8,  pos:"noun", hard:[1,5,7]},
+  {w:"электростанция",page:8, pos:"noun", hard:[1,5,8]},
+  {w:"электровоз",   page:8,  pos:"noun", hard:[1,5]},
+  {w:"сейчас",       page:9,  pos:"adv",  hard:[1,3]},
+  {w:"правительство",page:18, pos:"noun", hard:[2,7]},
+  {w:"аппетит",      page:20, pos:"noun", hard:[1,2,4]},
+  {w:"космонавт",    page:24, pos:"noun", hard:[1,5]},
+  {w:"километр",     page:24, pos:"noun", hard:[1,3]},
+  {w:"издалека",     page:27, pos:"adv",  hard:[2,4]},
+  {w:"экскурсия",    page:29, pos:"noun", hard:[1,4]},
+  {w:"вагон",        page:33, pos:"noun", hard:[1]},
+  {w:"кастрюля",     page:36, pos:"noun", hard:[1,3]},
+  {w:"тарелка",      page:36, pos:"noun", hard:[1,3]},
+  {w:"салют",        page:39, pos:"noun", hard:[1,3]},
+  {w:"богатство",    page:43, pos:"noun", hard:[1,5]},
+  {w:"ботинки",      page:44, pos:"noun", hard:[1]},
+  {w:"победа",       page:60, pos:"noun", hard:[1,3]},
+  {w:"председатель", page:62, pos:"noun", hard:[2,4]},
+  {w:"расстояние",   page:70, pos:"noun", hard:[1,2,6]},
+  {w:"везде",        page:75, pos:"adv",  hard:[1]},
+  {w:"свитер",       page:75, pos:"noun", hard:[2]},
+  {w:"сверху",       page:76, pos:"adv",  hard:[2]},
+  {w:"снизу",        page:76, pos:"adv",  hard:[2]},
+  // Из орфографического словаря (стр. 148-150), часть 2, 4 класс
+  {w:"агроном",      page:131,pos:"noun", hard:[1,4]},
+  {w:"адрес",        page:131,pos:"noun", hard:[0]},
+  {w:"аллея",        page:131,pos:"noun", hard:[1,2]},
+  {w:"багаж",        page:131,pos:"noun", hard:[1]},
+  {w:"беседа",       page:131,pos:"noun", hard:[1,3]},
+  {w:"библиотека",   page:131,pos:"noun", hard:[1,3,5]},
+  {w:"билет",        page:131,pos:"noun", hard:[1,3]},
+  {w:"велосипед",    page:131,pos:"noun", hard:[1,5]},
+  {w:"вокзал",       page:131,pos:"noun", hard:[1]},
+  {w:"впереди",      page:131,pos:"adv",  hard:[2]},
+  {w:"вчера",        page:131,pos:"adv",  hard:[2]},
+  {w:"газета",       page:131,pos:"noun", hard:[1,4]},
+  {w:"гореть",       page:131,pos:"verb", hard:[1]},
+  {w:"горизонт",     page:131,pos:"noun", hard:[1,4]},
+  {w:"двадцать",     page:131,pos:"other",hard:[2]},
+  {w:"двенадцать",   page:131,pos:"other",hard:[2,5]},
+  {w:"директор",     page:131,pos:"noun", hard:[1,5]},
+  {w:"завтра",       page:131,pos:"adv",  hard:[1]},
+  {w:"здесь",        page:131,pos:"adv",  hard:[0]},
+  {w:"инженер",      page:131,pos:"noun", hard:[2,4]},
+  {w:"календарь",    page:131,pos:"noun", hard:[1,3]},
+  {w:"каникулы",     page:131,pos:"noun", hard:[1,3]},
+  {w:"командир",     page:131,pos:"noun", hard:[1,4]},
+  {w:"комбайн",      page:131,pos:"noun", hard:[1,5]},
+  {w:"корабль",      page:131,pos:"noun", hard:[1,3]},
+  {w:"костёр",       page:131,pos:"noun", hard:[1]},
+  {w:"костюм",       page:131,pos:"noun", hard:[1,4]},
+  {w:"лучше",        page:131,pos:"adv",  hard:[1]},
+  {w:"медленно",     page:131,pos:"adv",  hard:[1,6,7]},
+  {w:"металл",       page:131,pos:"noun", hard:[1,4,5]},
+  {w:"назад",        page:131,pos:"adv",  hard:[1]},
+  {w:"налево",       page:131,pos:"adv",  hard:[1,3]},
+  {w:"направо",      page:131,pos:"adv",  hard:[1,4]},
+  {w:"оборона",      page:131,pos:"noun", hard:[1,3]},
+  {w:"одиннадцать",  page:131,pos:"other",hard:[2,3]},
+  {w:"отец",         page:131,pos:"noun", hard:[1]},
+  {w:"пассажир",     page:131,pos:"noun", hard:[1,2,4]},
+  {w:"пейзаж",       page:131,pos:"noun", hard:[1,2]},
+  {w:"портрет",      page:131,pos:"noun", hard:[1,5]},
+  {w:"прекрасный",   page:131,pos:"adj",  hard:[2,4]},
+  {w:"путешествие",  page:131,pos:"noun", hard:[1,4]},
+  {w:"сверкать",     page:131,pos:"verb", hard:[2]},
+  {w:"свобода",      page:131,pos:"noun", hard:[2,4]},
+  {w:"сегодня",      page:131,pos:"adv",  hard:[1,4]},
+  {w:"семена",       page:131,pos:"noun", hard:[1,3]},
+  {w:"сеялка",       page:131,pos:"noun", hard:[1,3]},
+  {w:"слева",        page:131,pos:"adv",  hard:[2]},
+  {w:"справа",       page:131,pos:"adv",  hard:[2]},
+  {w:"телефон",      page:131,pos:"noun", hard:[1,3,6]},
+  {w:"теперь",       page:131,pos:"adv",  hard:[1,3]},
+  {w:"тепловоз",     page:131,pos:"noun", hard:[1,4]},
+  {w:"хлебороб",     page:131,pos:"noun", hard:[2,5]},
+  {w:"хозяйство",    page:131,pos:"noun", hard:[1,3]},
+  {w:"человек",      page:131,pos:"noun", hard:[2,4]},
+  {w:"шестнадцать",  page:131,pos:"other",hard:[2,4]},
+  {w:"шофёр",        page:131,pos:"noun", hard:[2,3]},
+];
+
+// Words found directly in textbook pages (as cursive entries)
+const DIRECT_PAGES = new Set([5,8,9,18,20,24,27,29,33,36,39,43,44,60,62,70,75,76]);
+
+const PRAISES=["Молодец! 🎉","Отлично! ✨","Супер! 🌟","Правильно! 👏","Умница! 🦋","Так держать! 🚀","Блестяще! 💫"];
+const FAILS=["Попробуй ещё 💪","Не сдавайся! 🌈","Посмотри внимательно 👀","Почти! 🔍"];
+
+let currentMode='study', currentFilter='all';
+let filteredWords=[...ALL_WORDS], shuffled=[], currentIdx=0;
+let score=0, lives=3, streak=0, showResult=false;
+let hintShown=false;
+let letterState={word:'',hard:[],revealed:[],guessed:[],wrong:[]};
+
+const POS_LABELS={noun:'существительное',adj:'прилагательное',verb:'глагол',adv:'наречие',other:'числительное'};
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',
+    (f==='all'&&b.textContent.startsWith('Все'))||
+    (f==='adj'&&b.textContent==='Прил.')||
+    (f==='noun'&&b.textContent==='Сущ.')||
+    (f==='adv'&&b.textContent==='Нареч.')||
+    (f==='other'&&b.textContent==='Другие')
+  ));
+  filteredWords=f==='all'?[...ALL_WORDS]:ALL_WORDS.filter(w=>{
+    if(f==='adj') return w.pos==='adj';
+    if(f==='noun') return w.pos==='noun';
+    if(f==='adv') return w.pos==='adv';
+    if(f==='other') return w.pos==='verb'||w.pos==='other';
+    return true;
+  });
+  restart();
+}
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+
+function setMode(m){
+  currentMode=m;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',['study','type','letters'][i]===m));
+  restart();
+}
+
+function restart(){
+  shuffled=shuffle(filteredWords);
+  currentIdx=0;score=0;lives=3;streak=0;showResult=false;
+  updateStats();render();
+}
+
+function updateStats(){
+  document.getElementById('score-disp').textContent=score;
+  document.getElementById('lives-disp').textContent=lives;
+  document.getElementById('streak-disp').textContent=streak;
+  const total=filteredWords.length,done=Math.min(currentIdx,total);
+  document.getElementById('prog-text').textContent=`${done} / ${total}`;
+  document.getElementById('prog-fill').style.width=total>0?`${done/total*100}%`:'0%';
+}
+
+function highlightWord(word,hard){
+  return [...word].map((ch,i)=>hard.includes(i)?`<span class="hard">${ch}</span>`:ch).join('');
+}
+
+function render(){
+  const area=document.getElementById('game-area');
+  if(showResult){renderResults(area);return}
+  if(currentIdx>=filteredWords.length){showResult=true;renderResults(area);return}
+  const item=shuffled[currentIdx];
+  if(currentMode==='study') renderStudy(area,item);
+  else if(currentMode==='type') renderType(area,item);
+  else renderLetters(area,item);
+  updateStats();
+}
+
+function renderStudy(area,item){
+  const isDirect=DIRECT_PAGES.has(item.page);
+  const pageInfo=isDirect?`📖 стр. ${item.page}`:`Словарь стр. ${item.page}`;
+  area.innerHTML=`
+    <div class="card">
+      <div class="word-number">Слово ${currentIdx+1} из ${filteredWords.length}</div>
+      <div class="page-badge">${pageInfo}</div>
+      <div class="study-word">${highlightWord(item.w,item.hard)}</div>
+      <div class="study-hint">${POS_LABELS[item.pos]||''} · трудные буквы подчёркнуты</div>
+    </div>
+    <button class="next-btn" onclick="nextWord()">Следующее →</button>
+  `;
+}
+
+function renderType(area,item){
+  hintShown=false;
+  const isDirect=DIRECT_PAGES.has(item.page);
+  const pageInfo=isDirect?`📖 стр. ${item.page}`:`Словарь стр. ${item.page}`;
+  area.innerHTML=`
+    <div class="card">
+      <div class="word-number">Слово ${currentIdx+1} из ${filteredWords.length}</div>
+      <div class="page-badge">${pageInfo}</div>
+      <div class="study-hint" style="margin-bottom:10px">✏️ Напиши слово (${POS_LABELS[item.pos]||''})</div>
+      <div class="study-word" style="font-size:36px;color:var(--muted)">${item.w[0].toUpperCase()}${'_ '.repeat(item.w.length-1).trim()}</div>
+      <div class="input-wrap">
+        <input class="word-input" id="type-input" type="text" placeholder="пиши сюда…"
+          autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="submit-btn" onclick="checkType()">→</button>
+      </div>
+      <div class="feedback" id="fb"></div>
+      <button class="hint-btn" onclick="showHint()">💡 Подсказка</button>
+    </div>
+    <button class="next-btn" id="next-btn" style="display:none" onclick="nextWord()">Следующее →</button>
+  `;
+  const inp=document.getElementById('type-input');
+  inp.focus();
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const nb=document.getElementById('next-btn');if(nb&&nb.style.display!=='none')nextWord();else checkType();}});
+}
+
+function showHint(){
+  if(hintShown)return;
+  hintShown=true;
+  const item=shuffled[currentIdx];
+  const sw=document.querySelector('.study-word');
+  if(sw){sw.innerHTML=highlightWord(item.w,item.hard);sw.style.color='var(--text)';sw.style.fontSize='44px';}
+}
+
+function checkType(){
+  const item=shuffled[currentIdx];
+  const inp=document.getElementById('type-input');
+  if(!inp)return;
+  const val=inp.value.trim().toLowerCase();
+  if(val===item.w){
+    inp.classList.add('correct');
+    score++;streak++;
+    document.getElementById('fb').textContent=PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    document.getElementById('fb').className='feedback good';
+    document.getElementById('next-btn').style.display='block';
+    if(streak%3===0)launchConfetti();
+  } else {
+    inp.classList.add('wrong');
+    lives--;streak=0;
+    document.getElementById('fb').innerHTML=FAILS[Math.floor(Math.random()*FAILS.length)]+' — <b style="color:var(--mint)">'+item.w+'</b>';
+    document.getElementById('fb').className='feedback bad';
+    setTimeout(()=>{inp.classList.remove('wrong');inp.value='';inp.focus();},1200);
+    if(lives<=0){lives=0;updateStats();setTimeout(()=>{showResult=true;render();},1500);return}
+    document.getElementById('next-btn').style.display='block';
+  }
+  updateStats();
+}
+
+function renderLetters(area,item){
+  letterState={word:item.w,hard:item.hard,revealed:[...item.w].map((_,i)=>!item.hard.includes(i)),guessed:[],wrong:[]};
+  renderLettersUI(area,item);
+}
+
+function renderLettersUI(area,item){
+  if(!item)item=shuffled[currentIdx];
+  const isDirect=DIRECT_PAGES.has(item.page);
+  const {word,hard,revealed,guessed,wrong}=letterState;
+  const lettersHTML=[...word].map((ch,i)=>{
+    if(revealed[i])return`<div class="letter-box ${hard.includes(i)?'hard-show':''}">${ch}</div>`;
+    return`<div class="letter-box blank" id="lb-${i}"></div>`;
+  }).join('');
+  const needed=[...new Set([...word].filter((_,i)=>hard.includes(i)&&!revealed[i]))];
+  const ruAbc='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
+  const showKeys=ruAbc.filter(l=>needed.includes(l)||'аеиоуыэюяё'.includes(l));
+  const keysHTML=showKeys.map(l=>{
+    let cls='key-btn';
+    if(guessed.includes(l))cls+=' used-correct';
+    if(wrong.includes(l))cls+=' key-btn used-wrong';
+    return`<button class="${cls}" onclick="guessLetter('${l}')">${l}</button>`;
+  }).join('');
+  area.innerHTML=`
+    <div class="card">
+      <div class="word-number">Слово ${currentIdx+1} из ${filteredWords.length}</div>
+      <div class="page-badge">${isDirect?`📖 стр. ${item.page}`:`Словарь стр. ${item.page}`}</div>
+      <div class="study-hint">🧩 Вставь пропущенные буквы!</div>
+      <div class="letters-grid">${lettersHTML}</div>
+      <div class="keyboard">${keysHTML}</div>
+      <div class="feedback" id="fb"></div>
+    </div>
+    <button class="next-btn" id="next-btn" style="display:none" onclick="nextWord()">Следующее →</button>
+  `;
+}
+
+function guessLetter(letter){
+  const {word,hard,revealed}=letterState;
+  const blanks=hard.filter(i=>!revealed[i]);
+  if(!blanks.length)return;
+  let found=false;
+  blanks.forEach(i=>{if(word[i]===letter&&!revealed[i]){revealed[i]=true;found=true;}});
+  if(found){
+    if(!letterState.guessed.includes(letter))letterState.guessed.push(letter);
+    if(revealed.every(Boolean)){
+      score++;streak++;
+      if(streak%3===0)launchConfetti();
+      updateStats();
+      renderLettersUI(document.getElementById('game-area'));
+      const fb=document.getElementById('fb');
+      if(fb){fb.textContent=PRAISES[Math.floor(Math.random()*PRAISES.length)];fb.className='feedback good';}
+      const nb=document.getElementById('next-btn');if(nb)nb.style.display='block';
+      return;
+    }
+  } else {
+    if(!letterState.wrong.includes(letter))letterState.wrong.push(letter);
+    lives--;streak=0;updateStats();
+    if(lives<=0){lives=0;updateStats();setTimeout(()=>{showResult=true;render();},1500);return}
+  }
+  renderLettersUI(document.getElementById('game-area'));
+}
+
+function nextWord(){currentIdx++;if(currentIdx>=filteredWords.length){showResult=true;}render();}
+
+function renderResults(area){
+  const total=filteredWords.length;
+  const pct=Math.round(score/total*100);
+  const emoji=pct>=90?'🏆':pct>=70?'⭐':pct>=50?'👍':'💪';
+  const msg=pct>=90?'Блестящий результат!':pct>=70?'Хорошая работа!':pct>=50?'Неплохо, продолжай!':'Нужно потренироваться!';
+  area.innerHTML=`
+    <div class="results">
+      <span class="results-emoji">${emoji}</span>
+      <div class="results-title">${msg}</div>
+      <div class="results-score">${score}/${total}</div>
+      <div class="results-sub">Правильных слов: ${pct}%</div>
+      <div>
+        <button class="restart-btn" onclick="restart()">🔄 Ещё раз</button>
+        <button class="restart-btn outline" onclick="setMode('study')">📖 Изучить</button>
+      </div>
+    </div>
+  `;
+}
+
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const pieces=[];
+  const colors=['#5ac8a0','#ff7b72','#ffc947','#5ab4e8','#a78bfa'];
+  for(let i=0;i<80;i++)pieces.push({x:Math.random()*canvas.width,y:-10,r:Math.random()*8+4,
+    color:colors[i%colors.length],vx:(Math.random()-.5)*4,vy:Math.random()*4+3,rot:Math.random()*360,vrot:(Math.random()-.5)*10});
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.vrot;p.vy+=.05;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();});
+    frame++;if(frame<80)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+restart();
+</script>
+</body>
+</html>
